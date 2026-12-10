@@ -9,18 +9,9 @@
   <meta property="og:description" content="on judgment, echo chambers, and leadership">
   <meta property="og:type" content="article">
   <style>
-    /* catppuccin latte */
-    :root {
-      --text: #4c4f69; --subtext0: #6c6f85; --overlay1: #8c8fa1;
-      --rosewater: #dc8a78; --flamingo: #dd7878; --pink: #ea76cb; --mauve: #8839ef;
-      --red: #d20f39; --maroon: #e64553; --peach: #fe640b; --yellow: #df8e1d;
-      --green: #40a02b; --teal: #179299; --sky: #04a5e5; --sapphire: #209fb5;
-      --blue: #1e66f5; --lavender: #7287fd; --base: #eff1f5;
-    }
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
-    html { background: #fff; color: var(--text); }
+    html { background: #fff; color: #000; }
 
     body {
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -39,7 +30,7 @@
       text-transform: lowercase;
       margin-bottom: 32px;
     }
-    h1 a { text-decoration: none; color: var(--mauve); }
+    h1 a { text-decoration: none; }
 
     nav { display: flex; gap: 24px; margin-bottom: 64px; }
 
@@ -49,10 +40,9 @@
       font-weight: 700;
       line-height: 1.3;
       text-transform: lowercase;
-      margin: 0 0 8px;
-      color: var(--mauve);
+      margin-bottom: 8px;
     }
-    time { color: var(--peach); }
+    time { color: #666; }
 
     figure { margin: 0 0 48px; }
     figure img { display: block; width: 100%; height: auto; }
@@ -60,31 +50,19 @@
     p { margin-bottom: 1.4em; }
 
     h2 { font-size: inherit; font-weight: 700; margin: 56px 0 16px; }
-    article > h2:nth-of-type(4n+1) { color: var(--blue); }
-    article > h2:nth-of-type(4n+2) { color: var(--peach); }
-    article > h2:nth-of-type(4n+3) { color: var(--green); }
-    article > h2:nth-of-type(4n+4) { color: var(--pink); }
-    article > h2::before { content: "# "; color: var(--overlay1); }
-
-    em { color: var(--teal); }
-    strong { color: var(--red); }
 
     ol { margin: 0 0 1.4em 1.4em; }
     li { margin-bottom: 0.4em; }
-    li::marker { color: var(--peach); font-weight: 700; }
 
     a {
-      color: var(--blue);
+      color: #000;
       text-decoration: underline;
       text-decoration-thickness: 1px;
       text-underline-offset: 3px;
     }
-    a:hover { color: var(--lavender); text-decoration: none; }
-    nav a { color: var(--text); }
-    nav a:hover { color: var(--mauve); }
-    nav a[aria-current="page"] { color: var(--pink); }
+    a:hover { text-decoration: none; }
 
-    ::selection { background: var(--mauve); color: var(--base); }
+    ::selection { background: #000; color: #fff; }
 
     @media (max-width: 480px) {
       body { padding: 56px 20px; font-size: 16px; }
