@@ -8,9 +8,18 @@
   <meta property="og:title" content="blog — moses">
   <meta property="og:description" content="writing by moses">
   <style>
+    /* catppuccin latte */
+    :root {
+      --text: #4c4f69; --subtext0: #6c6f85; --overlay1: #8c8fa1;
+      --rosewater: #dc8a78; --flamingo: #dd7878; --pink: #ea76cb; --mauve: #8839ef;
+      --red: #d20f39; --maroon: #e64553; --peach: #fe640b; --yellow: #df8e1d;
+      --green: #40a02b; --teal: #179299; --sky: #04a5e5; --sapphire: #209fb5;
+      --blue: #1e66f5; --lavender: #7287fd; --base: #eff1f5;
+    }
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
-    html { background: #fff; color: #000; }
+    html { background: #fff; color: var(--text); }
 
     body {
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -29,24 +38,27 @@
       text-transform: lowercase;
       margin-bottom: 32px;
     }
-    h1 a { text-decoration: none; }
+    h1 a { text-decoration: none; color: var(--mauve); }
 
     nav { display: flex; gap: 24px; margin-bottom: 64px; }
     nav a[aria-current="page"] { text-decoration: none; }
 
     ul { list-style: none; }
     li { display: flex; justify-content: space-between; gap: 24px; margin-bottom: 0.9em; }
-    time { color: #666; white-space: nowrap; }
+    time { color: var(--peach); white-space: nowrap; }
 
     a {
-      color: #000;
+      color: var(--blue);
       text-decoration: underline;
       text-decoration-thickness: 1px;
       text-underline-offset: 3px;
     }
-    a:hover { text-decoration: none; }
+    a:hover { color: var(--lavender); text-decoration: none; }
+    nav a { color: var(--text); }
+    nav a:hover { color: var(--mauve); }
+    nav a[aria-current="page"] { color: var(--pink); }
 
-    ::selection { background: #000; color: #fff; }
+    ::selection { background: var(--mauve); color: var(--base); }
 
     @media (max-width: 480px) {
       body { padding: 56px 20px; font-size: 16px; }
