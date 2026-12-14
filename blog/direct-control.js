@@ -217,7 +217,9 @@ const cross=(x,y,c)=>circle(x,y,11,'none',`stroke="${c}" stroke-width="2"`)+seg(
   }
   function tick(now){
     if(!last)last=now;
-    const count=clamp(Math.round((now-last)*.085),1,8);last=now;
+    // Accumulate fractional timesteps so a reach takes the same time across refresh rates.
+    const count=clamp(Math.floor((now-last)*.085),0,48);
+    last=count===48?now:last+count/.085;
     for(let i=0;i<count;i++)step();
     for(let i=0;i<2;i++){trails[i].push(i?[...p]:demo(t));if(trails[i].length>54)trails[i].shift()}
     draw();
@@ -317,7 +319,9 @@ const cross=(x,y,c)=>circle(x,y,11,'none',`stroke="${c}" stroke-width="2"`)+seg(
       html+=`<rect x="7" y="${y+17}" width="285" height="15" fill="#edf0f1"/><rect x="7" y="${y+17}" width="${w}" height="15" fill="${c}"/>`;
       if(i)html+=`<rect x="${7+285*motion/(motion+wait)}" y="${y+17}" width="${285*wait/(motion+wait)}" height="15" fill="url(#waiting)"/>`;
       html+=txt(7,y+60,target[i]+' seconds per order',grey,15,'start');
-      for(let j=0;j<Math.min(fleet,4);j++)html+=robot(454-40*(Math.min(fleet,4)-1-j),y+28,c,animate&&i&&j>=2);
+      const icons=fleet>4?2:fleet;
+      for(let j=0;j<icons;j++)html+=robot((fleet>4?395:454)-40*(icons-1-j),y+28,c,animate&&i&&j>=2);
+      if(fleet>4)html+=txt(473,y+34,'+'+(fleet-icons),c,17,'end');
       html+=txt(473,y+61,fleet+' robot'+(fleet>1?'s':'')+' needed',c,15,'end');
     });
     s.innerHTML=html;
