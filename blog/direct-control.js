@@ -1,7 +1,7 @@
 // Seven independent illustrations. All numbers are computed locally.
 (() => {
 'use strict';
-const ink='#191e25', grey='#606a74', teal='#006e67', red='#b34024', line='#c9d0d6';
+const ink='#1d1d1d', grey='#686868', teal='#191919', red='#666666', line='#cfcfcf';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=(e,q)=>e.querySelector(q);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -21,15 +21,15 @@ function figure(n,name,note,html) {
 }
 function cake(x,y,k=1) {
   return `<g transform="translate(${x} ${y}) scale(${k})">
-  <ellipse rx="34" ry="15" cy="9" fill="#152331" opacity=".1"/>
-  <ellipse rx="34" ry="15" cy="6" fill="white" stroke="#aeb9bf"/>
-  <ellipse rx="27" ry="10" cy="6" fill="none" stroke="#e0e4e8"/>
-  <path d="M-19,-13 L21,-6 V9 L-19,5 Z" fill="#ffd490" stroke="#bd8640"/>
-  <path d="M-19,-6 L21,-1 V3 L-19,-2 Z" fill="#b93f31"/>
+  <ellipse rx="34" ry="15" cy="9" fill="#212121" opacity=".1"/>
+  <ellipse rx="34" ry="15" cy="6" fill="white" stroke="#b7b7b7"/>
+  <ellipse rx="27" ry="10" cy="6" fill="none" stroke="#e3e3e3"/>
+  <path d="M-19,-13 L21,-6 V9 L-19,5 Z" fill="#d8d8d8" stroke="#8d8d8d"/>
+  <path d="M-19,-6 L21,-1 V3 L-19,-2 Z" fill="#5c5c5c"/>
   <path d="M-19,-13 L21,-6 V-3 L-19,-10Z" fill="white"/>
-  <path d="M-19,-13 Q-8,-23 7,-19 L21,-6Z" fill="#fff9ed" stroke="#c39764"/>
-  <path d="M-9,-21 Q-3,-30 3,-22 Q6,-17 -3,-13 Q-10,-16 -9,-21Z" fill="#db4032"/>
-  <path d="M-3,-22 l-6,-5 6,1 4,-4 1,6Z" fill="#427353"/>
+  <path d="M-19,-13 Q-8,-23 7,-19 L21,-6Z" fill="#f9f9f9" stroke="#9d9d9d"/>
+  <path d="M-9,-21 Q-3,-30 3,-22 Q6,-17 -3,-13 Q-10,-16 -9,-21Z" fill="#656565"/>
+  <path d="M-3,-22 l-6,-5 6,1 4,-4 1,6Z" fill="#646464"/>
   </g>`;
 }
 function point(s,e){
@@ -123,12 +123,12 @@ function complex(x,y) {
 // eigenvalue sum_j a_j exp(2 pi i j k / n).
 {
   const f=figure(3,'one row, shifted','change the matrix size or step through the Fourier modes. each spoke represents one entry of the eigenvector.',
-    svg(442,216,'circulant matrix and roots of unity')+'<div class="mathline"></div><div class="mono vector"></div><div class="row">'+button('shift','shift rows')+button('next','next mode','dark')+'<span class="mode end"></span></div>'+slider('size','matrix size',3,8,3));
-  const s=$(f,'svg'),colors=[red,teal,'#485bb0','#894085','#856424','#2d7497','#456f25','#a03b63'];
+    '<div class="fourier">'+svg(198,216,'circulant matrix','matrix-view')+svg(216,216,'roots of unity','circle-view')+'</div>'+'<div class="mathline"></div><div class="mono vector"></div><div class="row">'+button('shift','shift rows')+button('next','next mode','dark')+'<span class="mode end"></span></div>'+slider('size','matrix size',3,8,3));
+  const [s,wheel]=f.querySelectorAll('svg'),colors=['#171717','#666666','#353535','#555555','#202020','#606060','#262626','#484848'];
   let n=3,k=0;
   const val=ranges(f,()=>{n=val('size');k=0;show(true)});
   function show(animate) {
-    const h=158/n,x=20,y=28,rx=330,ry=107,r=68;
+    const h=158/n,x=20,y=28,rx=108,ry=107,r=68;
     let g='',re=0,im=0,parts=[],ends=[];
     for(let j=0;j<n;j++){
       for(let l=0;l<n;l++){
@@ -140,21 +140,22 @@ function complex(x,y) {
       }
     }
     g=`<defs><clipPath id="matrix-frame"><rect x="20" y="20" width="158" height="176"/></clipPath></defs><g clip-path="url(#matrix-frame)">${g}</g><path d="M18 25h-6v164h6 M180 25h6v164h-6" fill="none" stroke="${ink}" stroke-width="1.6"/>`;
-    g+=seg(rx-r-10,ry,rx+r+10,ry)+seg(rx,ry-r-10,rx,ry+r+10)+circle(rx,ry,r,'none',`stroke="${grey}"`);
+    s.innerHTML=g;
+    if(animate&&!reduce&&s.setCurrentTime) s.setCurrentTime(0);
+    g=seg(rx-r-10,ry,rx+r+10,ry)+seg(rx,ry-r-10,rx,ry+r+10)+circle(rx,ry,r,'none',`stroke="${grey}"`);
     for(let j=0;j<n;j++){
       const angle=tau*j/n,dx=Math.cos(angle),dy=-Math.sin(angle);
       const a=rx+r*dx,b=ry+r*dy;
       const count=Array.from({length:n},(_,m)=>m).filter(m=>m*k%n===j);
       if(count.length)g+=seg(rx,ry,a,b,teal,2.3);
-      g+=circle(a,b,4,count.length?teal:'#c9d0d6');
+      g+=circle(a,b,4,count.length?teal:'#cfcfcf');
       g+=txt(rx+88*dx,ry+88*dy+5,(j===0?'1':j===1?'ω':'ω'+'⁰¹²³⁴⁵⁶⁷'[j]),ink,15);
       if(count.length>1)g+=txt(rx+39*dx,ry+39*dy-6,'×'+count.length,teal,13);
       const theta=k*angle;re+=(j+1)*Math.cos(theta);im+=(j+1)*Math.sin(theta);
       const pow=k*j%n;
       parts.push(pow===0?'1':pow===1?'ω':'ω'+'⁰¹²³⁴⁵⁶⁷'[pow]);
     }
-    s.innerHTML=g;
-    if(animate&&!reduce&&s.setCurrentTime) s.setCurrentTime(0);
+    wheel.innerHTML=g;
     $(f,'.mode').textContent='k = '+k;
     $(f,'.vector').textContent='v = ('+parts.join(', ')+')ᵀ';
     $(f,'.mathline').textContent='Av = λv,    λ '+(Math.abs(im)>1e-7||Math.abs(re-Math.round(re))>1e-7?'≈ ':'= ')+complex(re,im);
@@ -168,7 +169,7 @@ function arm(base,tip,L,c) {
   const [x,y]=base,[a,b]=tip,dx=a-x,dy=b-y,d=Math.hypot(dx,dy)||1;
   const h=Math.sqrt(Math.max(0,L*L-d*d/4));
   const u=x+dx/2+dy*h/d,v=y+dy/2-dx*h/d;
-  return seg(x,y,u,v,ink,12)+seg(x,y,u,v,'#bcc6cb',8)+seg(u,v,a,b,ink,10)+seg(u,v,a,b,'#e1e6e9',6)+circle(x,y,10,ink)+circle(x,y,4,'white')+circle(u,v,7,ink)+circle(u,v,3.3,'white')+circle(a,b,6,c)+circle(a,b,2,'white');
+  return seg(x,y,u,v,ink,12)+seg(x,y,u,v,'#c4c4c4',8)+seg(u,v,a,b,ink,10)+seg(u,v,a,b,'#e5e5e5',6)+circle(x,y,10,ink)+circle(x,y,4,'white')+circle(u,v,7,ink)+circle(u,v,3.3,'white')+circle(a,b,6,c)+circle(a,b,2,'white');
 }
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const cross=(x,y,c)=>circle(x,y,11,'none',`stroke="${c}" stroke-width="2"`)+seg(x-6,y,x+6,y,c,1.5)+seg(x,y-6,x,y+6,c,1.5);
@@ -200,7 +201,7 @@ const cross=(x,y,c)=>circle(x,y,11,'none',`stroke="${c}" stroke-width="2"`)+seg(
   function draw(){
     views.forEach((s,i)=>{
       const pt=i?p:demo(t),c=i?teal:red;
-      let html=`<polyline points="${route}" fill="none" stroke="#bbc4cb" stroke-width="2" stroke-dasharray="3 4"/>`;
+      let html=`<polyline points="${route}" fill="none" stroke="#c2c2c2" stroke-width="2" stroke-dasharray="3 4"/>`;
       const track=trails[i];
       for(let j=1;j<track.length;j++)html+=seg(...track[j-1],...track[j],c,3,`opacity="${j/track.length}"`);
       html+=arm(base,pt,L,c)+cross(...goal,teal);
@@ -259,14 +260,14 @@ const cross=(x,y,c)=>circle(x,y,11,'none',`stroke="${c}" stroke-width="2"`)+seg(
   const xy=([x,y])=>[10+5*x,10+5*y];
   const coord=p=>'('+p.join(', ')+')';
   function draw(){
-    let h='<rect x="2" y="2" width="516" height="265" rx="40" fill="#f5f1e9"/>';
-    for(let i=1;i<10;i++)h+=seg(10+50*i,10,10+50*i,15,'#a49986',1.5);
+    let h='<rect x="2" y="2" width="516" height="265" rx="40" fill="#f1f1f1"/>';
+    for(let i=1;i<10;i++)h+=seg(10+50*i,10,10+50*i,15,'#9a9a9a',1.5);
     if(visible)h+=seg(...xy(pts[0]),...xy(pts[1]),grey,1.2,'stroke-dasharray="6 5"');
     h+=arm([260,258],xy(tray),113,teal);
     pts.forEach((pt,i)=>{
       if(i&&!visible)return;
       const [x,y]=xy(pt);
-      h+=circle(x+1,y+3,41,'#dfdbd3')+circle(x,y,41,'white','stroke="#b7b0a3"')+circle(x,y,32,'none','stroke="#dad3ca"')+txt(x,y+6,i?'B':'A',ink,19);
+      h+=circle(x+1,y+3,41,'#dbdbdb')+circle(x,y,41,'white','stroke="#b0b0b0"')+circle(x,y,32,'none','stroke="#d4d4d4"')+txt(x,y+6,i?'B':'A',ink,19);
     });
     h+=cake(...xy(tray),1.12);
     if(visible)h+=circle(...xy(mid),42,'none',`stroke="${teal}" stroke-width="2" stroke-dasharray="4 5"`)+cross(...xy(mid),teal);
@@ -308,7 +309,7 @@ const cross=(x,y,c)=>circle(x,y,11,'none',`stroke="${c}" stroke-width="2"`)+seg(
     return `<g transform="translate(${x} ${y})"><g class="${animate?'fadein':''}"><rect x="-13" y="-5" width="26" height="18" rx="5" fill="${c}"/>${seg(-17,-6,17,-6,c,3)+circle(-8,14,3,ink)+circle(8,14,3,ink)+circle(-5,3,1.8,'white')+circle(5,3,1.8,'white')+cake(0,-12,.5)}</g></g>`;
   }
   function draw(time,animate=false){
-    let html='<defs><pattern id="waiting" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffe9de"/><path d="M1 0V6" stroke="#b34024" stroke-width="2"/></pattern></defs>';
+    let html='<defs><pattern id="waiting" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ededed"/><path d="M1 0V6" stroke="#666666" stroke-width="2"/></pattern></defs>';
     const target=[motion,motion+wait];
     counts.forEach((n,i)=>{
       const y=30+110*i,c=i?red:teal;
@@ -316,7 +317,7 @@ const cross=(x,y,c)=>circle(x,y,11,'none',`stroke="${c}" stroke-width="2"`)+seg(
       const served=Math.floor(time/target[i]);
       const w=285*served/counts[0];
       html+=txt(6,y,i?'direct control':'reusable policy',c,17,'start')+txt(473,y,served+' / robot',ink,17,'end');
-      html+=`<rect x="7" y="${y+17}" width="285" height="15" fill="#edf0f1"/><rect x="7" y="${y+17}" width="${w}" height="15" fill="${c}"/>`;
+      html+=`<rect x="7" y="${y+17}" width="285" height="15" fill="#efefef"/><rect x="7" y="${y+17}" width="${w}" height="15" fill="${c}"/>`;
       if(i)html+=`<rect x="${7+285*motion/(motion+wait)}" y="${y+17}" width="${285*wait/(motion+wait)}" height="15" fill="url(#waiting)"/>`;
       html+=txt(7,y+60,target[i]+' seconds per order',grey,15,'start');
       const icons=fleet>4?2:fleet;
@@ -352,7 +353,7 @@ const cross=(x,y,c)=>circle(x,y,11,'none',`stroke="${c}" stroke-width="2"`)+seg(
 {
   const f=figure(7,'when does the policy pay for itself?','illustrative cumulative costs. assume direct control costs $0.50 per cake and the policy saves the amount below.',
     '<div class="row">'+button('shared','build once')+button('each','build per outlet')+'</div>'+
-    '<div class="row"><span class="coral">━ direct control</span><span class="teal">━ reusable policy</span></div>'+
+    '<div class="row"><span class="coral">┄ direct control</span><span class="teal">━ reusable policy</span></div>'+
     svg(480,242,'cumulative cost in dollars against number of cakes served')+
     '<div class="values"><div>break-even <b class="n"></b></div><div>per outlet <b class="per"></b></div></div><div class="controls">'+slider('cost','engineering',100,5000,1000,100)+slider('saving','saved / cake',1,45,10)+slider('outlets','outlets',1,200,100)+'</div>'+button('reset','reset'));
   const s=$(f,'svg'),get=ranges(f,draw);
@@ -364,10 +365,10 @@ const cross=(x,y,c)=>circle(x,y,11,'none',`stroke="${c}" stroke-width="2"`)+seg(
     let h=txt(7,16,'cost ($)',grey,14,'start')+txt(456,239,'cakes served',grey,14,'end');
     for(let i=0;i<=4;i++){
       const u=xmax*i/4,v=ymax*i/4;
-      h+=seg(72,y(v),454,y(v),'#dee3e6')+txt(63,y(v)+5,short(v),grey,14,'end')+txt(x(u),217,short(u),grey,14);
+      h+=seg(72,y(v),454,y(v),'#e2e2e2')+txt(63,y(v)+5,short(v),grey,14,'end')+txt(x(u),217,short(u),grey,14);
     }
     const mid=x(n),crossY=y(.5*n);
-    h+=seg(72,y(0),454,y(ymax),red,3)+seg(72,y(total),454,y(total+xmax*(.5-save)),teal,3);
+    h+=seg(72,y(0),454,y(ymax),red,3,'stroke-dasharray="8 6"')+seg(72,y(total),454,y(total+xmax*(.5-save)),teal,3);
     h+=seg(mid,197,mid,crossY,ink,1,'stroke-dasharray="4 5"')+circle(mid,crossY,5.5,ink,'stroke="white" stroke-width="2"');
     h+=txt(mid,crossY-28,fmt(Math.ceil(n-1e-7))+' cakes',ink,16);
     s.innerHTML=h;
