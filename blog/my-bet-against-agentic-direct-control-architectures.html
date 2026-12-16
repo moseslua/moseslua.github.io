@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>my bet against agentic direct control architectures — moses</title>
+  <meta name="description" content="Why I’m betting on code as policy, from a circulant matrix to a robot serving cake.">
+  <meta property="og:title" content="my bet against agentic direct control architectures">
+  <meta property="og:description" content="Why I’m betting on code as policy, from a circulant matrix to a robot serving cake.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://moseslua.github.io/blog/images/tower-of-babel.jpg">
+  <meta property="og:image:alt" content="The Tower of Babel (1563), by Pieter Bruegel the Elder">
+  <link rel="canonical" href="https://moseslua.github.io/blog/my-bet-against-agentic-direct-control-architectures.html">
+  <meta property="og:url" content="https://moseslua.github.io/blog/my-bet-against-agentic-direct-control-architectures.html">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { background: #fff; color: #000; }
+
+    body {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 96px 24px;
+    }
+
+    h1 {
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: lowercase;
+      margin-bottom: 32px;
+    }
+    h1 a { text-decoration: none; }
+
+    nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 64px; }
+
+    header { text-align: center; margin-bottom: 40px; }
+    .title {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-transform: lowercase;
+      margin-bottom: 8px;
+    }
+    time { color: #666; }
+
+    figure { margin: 0 0 48px; }
+    figure img { display: block; width: 100%; height: auto; }
+    figure > img + figcaption { margin-top: 8px; color: #737373; font-size: 12px; line-height: 1.45; text-align: center; }
+
+    p { margin-bottom: 1.4em; }
+
+    h2 { font-size: inherit; font-weight: 700; margin: 56px 0 16px; }
+
+    ol { margin: 0 0 1.4em 1.4em; }
+    li { margin-bottom: 0.4em; }
+
+    a {
+      color: #8a0303;
+      text-decoration: underline dotted;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 4px;
+    }
+    nav a, .links a, h1 a { text-decoration-style: solid; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    h1 a { color: #000; }
+    a:hover { text-decoration: none; }
+
+    ::selection { background: #000; color: #fff; }
+
+    @media (max-width: 480px) {
+      body { padding: 56px 20px; font-size: 16px; }
+      .title { font-size: 21px; }
+    }
+
+    article { overflow-wrap: anywhere; }
+    header .title { text-wrap: balance; }
+    h3, h4 { font-size: 1em; line-height: 1.35; margin: 3.15em 0 1em; text-wrap: balance; }
+    h4 { margin-top: 2.1em; }
+    ul { margin: 0 0 1.4em 1.4em; }
+    pre, code { font: .88em/1.6 ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    pre { margin: 0 0 1.5em; padding: 1em; background: #f6f6f6; overflow-x: auto; }
+    pre code { font: inherit; }
+    details { margin-bottom: 1.5em; border-block: 1px solid #dedede; }
+    summary { padding: .85em 0; font-weight: 600; cursor: pointer; }
+    details[open] summary { margin-bottom: .6em; }
+    .equation { margin: 1.4em 0; overflow-x: auto; padding: .25em 0; font-size: 1.17em; }
+    .equation math { min-width: max-content; margin-inline: auto; }
+    .equation mtd { padding: .22em .38em; }
+    .equation.boxed mtd { padding: .18em .05em; }
+    .equation.boxed math { border: 1px solid; padding: .6em .9em; }
+    math { font-family: math, "Latin Modern Math", "Cambria Math", "STIX Two Math", serif; }
+    footer { border-top: 1px solid #dedede; margin-top: 4em; padding-top: 1.3em; }
+    @media (max-width: 480px) { .equation { font-size: 1em; } pre { font-size: .79em; } }
+    table { font-size: .91em; border-collapse: collapse; margin-bottom: 1.6em; }
+    td, th { text-align: left; vertical-align: top; border-bottom: 1px solid #ddd; padding: .7em 0; }
+    th:first-child { width: 37%; padding-right: 1em; }
+    article pre code span.hot { background: #e4e4e4; }
+    @media print { nav, footer { display: none; } pre { white-space: pre-wrap; } }
+    figure.lab {
+      --ink: #1d1d1d; --dim: #5d5d5d; --rule: #dddddd; --coral: #666666; --teal: #191919;
+      margin: 2em 0 2.25em; color: var(--ink);
+      border-block: 1px solid var(--rule); padding: 14px 0 16px;
+      font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums;
+    }
+    .lab figcaption, .lab .row { display: flex; flex-wrap: wrap; gap: 7px 12px; align-items: center; }
+    .lab figcaption { font-size: 15px; margin: 0 0 5px; font-weight: 600; }
+    .lab .number { color: var(--coral); font: 12px ui-monospace, monospace; }
+    .lab .note, .lab small { color: var(--dim); font-size: 13px; }
+    .lab .row { margin-top: 12px; }
+    .lab .end { margin-left: auto; }
+    .lab button { cursor: pointer; font: inherit; color: inherit; border: 1px solid #bfbfbf; background: white; border-radius: 5px; padding: 6px 12px; min-height: 35px; touch-action: manipulation; }
+    .lab button:hover { border-color: var(--ink); }
+    .lab button[aria-pressed=true], .lab button.dark { background: var(--ink); border-color: var(--ink); color: white; }
+    .lab button:disabled { opacity: .45; cursor: default; }
+    .lab :focus-visible { outline: 2px solid #5f5f5f; outline-offset: 2px; }
+    .lab .panel { background: #f7f7f7; padding: 14px; margin-top: 14px; text-align: center; }
+    .lab .values { display:grid; grid-template-columns: repeat(auto-fit,minmax(88px,1fr)); gap: 8px; margin-top: 10px; }
+    .lab .values b { font-size: 18px; font-weight: 500; display: block; }
+    .lab .teal { color: var(--teal); }
+    .lab .coral { color: var(--coral); }
+    .lab svg { display: block; width: 100%; height: auto; }
+    .lab .drag { touch-action: none; cursor: grab; }
+    .lab .drag:active { cursor: grabbing; }
+    .lab label { display: grid; grid-template-columns: minmax(105px,1fr) minmax(50px, 1.5fr) auto; align-items:center; gap: 12px; padding: 5px 0; }
+    .lab label output { text-align: right; min-width: 53px; }
+    .lab input[type=range] { width:100%; accent-color:var(--teal); min-height: 30px; cursor:pointer; }
+    .lab .controls { margin: 10px 0 0; }
+    .lab .rail { display: grid; grid-template-columns:repeat(5,1fr); gap: 5px; margin: 12px 0; }
+    .lab .rail button { position:relative; padding:8px 1px; user-select:none; -webkit-user-select:none; }
+    .lab .slots button:disabled { border-style:dashed; }
+    .lab .slots button:enabled { background:#f0f0f0; border-color:var(--teal); }
+    .lab .rail .ghost { visibility:hidden; }
+    .lab .bars { display: grid; grid-template-columns: repeat(5,1fr); gap:8px; margin-top:12px; }
+    .lab .bars i { display:block; height:4px; margin-top:4px; background:var(--teal); transition:width .2s; }
+    .lab .working { display:flex; align-items:center; justify-content:center; gap: 26px; font: 32px Georgia,serif; min-height:100px; }
+    .lab .fraction { display:grid; text-align:center; line-height:1.25; }
+    .lab .fraction > span:first-child { border-bottom: 1.5px solid; }
+    .lab .six { position:relative; }
+    .lab .six::after { content:""; position:absolute; height:2px; width:180%; background:var(--coral); top:50%; left:-40%; transform:rotate(-52deg); animation: strike .55s ease both; }
+    .lab .working .answer { animation: showAnswer .4s .4s both; }
+    @keyframes strike { from {transform:rotate(-52deg) scaleX(0)} }
+    @keyframes showAnswer {from {opacity:0} }
+    .lab .mono { font: 13px/1.65 ui-monospace,monospace; }
+    .lab .mathline { font: 18px/1.6 Georgia,serif; margin: 4px 0; text-align: center; }
+    .lab .split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:14px; text-align:center; }
+    .lab .split svg { margin-block:6px; background:#f8f8f8; }
+    .lab .fadein { animation: arrive .5s cubic-bezier(.22,.8,.3,1) both; }
+    @keyframes arrive { from { opacity: 0; transform:translateX(35px) } }
+    @media (max-width: 480px) {
+      .lab .row { gap:6px; } .lab button { padding: 7px 9px; }
+      .lab .panel { padding:10px; } .lab .split { gap:5px; }
+      .lab .values b { font-size:16px; } .lab .values { gap:5px; }
+      .lab label { gap:6px; font-size:13px; } .lab .mathline { font-size:16px; }
+      .lab .bars { font-size:12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lab *, .lab *::after {animation: none !important; transition: none !important;}
+    }
+    .fourier { display:grid; grid-template-columns:198fr 216fr; gap:5%; align-items:center; justify-items:center; }
+    #demo-3 .vector { text-align:center; }
+    @media (max-width: 560px) {
+      .fourier { display:flex; flex-direction:column; gap:4px; margin:12px auto; }
+      .fourier .matrix-view { width:min(100%, 300px); }
+      .fourier .circle-view { width:min(100%, 240px); }
+      #demo-3 .mathline { font-size:19px; }
+      #demo-3 .vector { font-size:14px; margin-block:8px 16px; }
+      #demo-3 .row { gap:8px; }
+      #demo-3 button { min-height:44px; padding-inline:12px; }
+      #demo-3 label { margin-top:10px; grid-template-columns:auto minmax(0,1fr) 24px; gap:12px; }
+      #demo-3 output { min-width:0; }
+      .equation:not(.boxed) mtd { padding:.28em .48em; }
+      .equation:has(mtable):not(.boxed) { font-size:1.24em; }
+    }
+  </style>
+</head>
+<body>
+  <h1><a href="../index.html">moses</a></h1>
+
+  <nav>
+    <a href="../index.html">home</a>
+    <a href="../about.html">about me</a>
+    <a href="../achievements.html">achievements</a>
+    <a href="../projects.html">projects</a>
+    <a href="../misc.html">misc</a>
+  </nav>
+
+  <article>
+    <header>
+      <h2 class="title">my bet against agentic direct control architectures</h2>
+      <time datetime="2026-12-14">14 dec 26</time>
+    </header>
+
+    <figure>
+      <!-- Public-domain reproduction via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project.jpg -->
+      <img src="images/tower-of-babel.jpg" alt="The Tower of Babel (1563), by Pieter Bruegel the Elder" title="The Tower of Babel (1563) — Pieter Bruegel the Elder" width="1280" height="937">
+      <figcaption><em>The Tower of Babel</em> (1563) — Pieter Bruegel the Elder</figcaption>
+    </figure>
+
+    <p>one of my main disagreements concerning the use of general-purpose models in robotics is about how much of the physical work we should ask them to reason through. i have a strong suspicion that the way we use ai to solve mathematics today tells us quite a bit about how we’ll use it in robotics. hilariously enough, this caused a rather comical divide between <em>various individuals in the space</em> and me, which led to where i am now.</p>
+
+    <p>so why am i going to spend the first half of a blog on robotics talking about maths? because the easiest way i can explain my bet on Code-as-Policy is to show you what happens when you give a language model a calculator.</p>
+
+    <h3 id="predicting-the-next-token">predicting the next token</h3>
+
+    <p>in the early 2020s, you could get a language model to write you a perfectly coherent paragraph and still watch it <a href="https://arxiv.org/abs/2110.14168">struggle with a primary school maths problem</a>. to understand why a plausible answer could be wrong, let’s start with <strong>next-token prediction</strong>. one way to write the training objective is the autoregressive negative log-likelihood (NLL) loss.</p>
+
+    <div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℒ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mo>log</mo><msub><mi>P</mi><mi>θ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathcal L(\theta)=-\sum_{t=1}^{T}\log P_\theta(x_t\mid x_{&lt;t})</annotation></semantics></math></div>
+
+    <p>at each step, we look at how much probability the model assigned to the token that actually came next in the training text. the less probability it gave that token, the larger the penalty. add those penalties up and you get the loss we’re trying to minimise.</p>
+
+    <p>for the sake of intuition, think of a token as a word, although it could also be part of one.</p>
+
+    <p>remember those silly exercises in kindergarten where you’d be given a set of words and you’d have to construct a sentence? over time you got progressively better at encoding <strong>meaning</strong> into your speech.</p>
+
+    <p>let’s borrow one of those exercises.</p>
+
+    <p>suppose the sentence we’re trying to construct is</p>
+
+    <p><strong>i want to eat cake</strong></p>
+
+    <p>now imagine you’re four years old again.</p>
+
+    <p>and someone’s given you the following words.</p>
+
+    <p>cake to eat want i</p>
+
+    <figure id="demo-1" hidden></figure>
+
+    <p>naturally, you’d mix and match until you had the right combination. you had a little mental “scorer” of which words went well together.</p>
+
+    <p>after “i want to”, you’d probably give “eat” considerably better odds than “cake”. so you end up with</p>
+
+    <p><strong>i want to eat cake</strong></p>
+
+    <p>a language model gets to see the words so far and assigns probabilities to what might come next. unlike four-year-old you, it has an entire vocabulary to choose from. repeat this exercise on enough text and eventually it gets rather good at forming haikus, sonnets, opuses and lastly fables!</p>
+
+    <p>but notice something. the loss above never explicitly asks whether line 17 of a proof follows from line 16. a model can learn a great deal of mathematics through next-token prediction and still construct proofs that <em>look right without being right</em>, much like your friend who did <strong>not</strong> study for the maths test.</p>
+
+    <p>one way of getting the model to <em>study more</em> was to <a href="https://research.google/pubs/solving-quantitative-reasoning-problems-with-language-models/">continue training it on technical material</a>, which is what lewkowycz et al. did with minerva. more generally, you could train a model on things such as</p>
+
+    <ul>
+
+      <li>LaTeX and mathematical notation.</li>
+
+      <li>academic papers and textbooks.</li>
+
+      <li>worked mathematical solutions.</li>
+
+      <li>source code and algorithmic implementations.</li>
+
+      <li>synthetic mathematical problems.</li>
+
+    </ul>
+
+    <h3 id="show-your-workings">show your workings</h3>
+
+    <p>the thing is, mathematics is a rather procedural art. if i make a mistake on line three, i can spend the next two pages making perfectly reasonable deductions from a completely ridiculous premise. a model can do much the same thing. each subsequent token is conditioned on what it’s written so far, mistakes included.</p>
+
+    <p>one way of getting the model to show its workings was <a href="https://arxiv.org/abs/2201.11903">chain-of-thought prompting</a>. wei et al. gave the model a few examples of how to work through a problem before asking it to solve another one.</p>
+
+    <p>the model is still predicting the next token. what changes is what it gets to condition its answer on. imagine asking it to go straight from the question to the answer.</p>
+
+    <p>problem → answer</p>
+
+    <p>now give it room to work through the problem.</p>
+
+    <p>problem → decompose, derive and compute → answer</p>
+
+    <p>this is also why i’d back an olympiad maths student over your average past paper grinder on an unfamiliar question. breaking it down into problems you already know how to solve is a skill in itself.</p>
+
+    <p>but the main issue was that you could theoretically construct logical chains and still be wrong. you could have a model construct 20 lines of mathematical workings, with the first 19 lines being perfectly reasonable, and the entire solution would still be invalidated by an incorrect deduction in the final line.</p>
+
+    <p>naturally, the next question was <strong>how do we tell whether a deduction is valid?</strong></p>
+
+    <h3 id="marking-the-maths-test">marking the maths test</h3>
+
+    <p>one of the more interesting observations in mathematics is that verifying a solution is often considerably easier than constructing one from first principles. heuristically, think about how much easier it is to understand an olympiad solution after reading it, relative to independently deriving that exact same solution under test pressure.</p>
+
+    <p>so what happens if we let the model have several goes at the same question and <a href="https://arxiv.org/abs/2110.14168">train a verifier to rank its solutions</a>? this is what cobbe et al. did with maths word problems.</p>
+
+    <p>now, what exactly are we giving marks for? <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/aca97732e30bcf1303bc22ac3924fd16-Abstract-Conference.html">lightman et al. compared two ways of doing this</a>.</p>
+
+    <ul>
+
+      <li><strong>outcome supervision:</strong> did the model arrive at the correct answer?</li>
+
+      <li><strong>process supervision:</strong> did the model make valid deductions throughout its workings?</li>
+
+    </ul>
+
+    <figure id="demo-2" hidden></figure>
+
+    <p>a correct answer doesn’t always imply correct reasoning. your friend who didn’t study for the maths test could, through an impressive amount of notation slop, scrape 9/12 marks.</p>
+
+    <p>but that friend is failing mathematics for a reason.</p>
+
+    <h3 id="learning-how-to-solve-mathematics">learning how to solve mathematics</h3>
+
+    <p>this is where reinforcement learning comes in.</p>
+
+    <p>suppose we took the feedback we used to mark a solution and used it to change what the model does the next time it gets a question. now we can reward strategies that actually <em>work</em>.</p>
+
+    <p>imagine giving the model a mathematical problem and allowing it to generate thousands of different solutions.</p>
+
+    <p>some would involve algebraic manipulation, some would involve geometric interpretations, some would involve substitutions, and some would be… interesting bad examples.</p>
+
+    <p>if we had a reliable mechanism to verify the correctness of these solutions, we could reward successful attempts and subsequently increase the probability of the model employing successful reasoning strategies.</p>
+
+    <p>over a sufficiently varied set of problems, a model could learn strategies that generalise. think about how often we spam hölder bounds on products of functions in an integral in functional analysis (sorry to all analysis students, i exposed us).</p>
+
+    <p>what might that look like in practice?</p>
+
+    <ul>
+
+      <li>recognising when an approach is a dead end.</li>
+
+      <li>decomposing unfamiliar problems into familiar subproblems.</li>
+
+      <li>revisiting assumptions when encountering contradictions.</li>
+
+      <li>switching between different mathematical approaches.</li>
+
+      <li>verifying intermediate and final results.</li>
+
+    </ul>
+
+    <p>what i find particularly interesting about the <a href="https://www.nature.com/articles/s41586-025-09422-z">deepseek-r1 paper</a> is that the researchers observed r1-zero going back to check its own workings and trying alternative approaches during reinforcement learning.</p>
+
+    <p><strong>pay very close attention to this.</strong> when we get to robotic manipulation, you’ll recognise quite a few of the same decisions.</p>
+
+    <h3 id="the-allocation-of-intelligence">the allocation of intelligence</h3>
+
+    <p>how much effort should a model spend on a problem?</p>
+
+    <p>if i asked you what 2 + 2 was, you would probably spend less than a second computing the answer.</p>
+
+    <p>if i subsequently gave you an IMO problem, you might spend four hours constructing multiple approaches, discarding unsuccessful ones and progressively reducing the space of possible solutions.</p>
+
+    <p>(p.s. an interesting read here is daniel kahneman’s <em>thinking, fast and slow</em>. keep that distinction in mind when we get to robotics.)</p>
+
+    <p>your mathematical knowledge did not increase significantly within those four hours. what increased was the amount of <em>effort</em> you allocated towards applying that knowledge. this is effectively the intuition behind <a href="https://openai.com/index/learning-to-reason-with-llms/">test-time compute scaling</a>.</p>
+
+    <p>for a given model, spending more compute at inference can improve its chances of solving a difficult problem. the interesting question is when the improvement is worth the wait.</p>
+
+    <p>we go from something resembling:</p>
+
+    <p>problem → reasoning → answer</p>
+
+    <p>to something resembling:</p>
+
+    <p>problem → explore approaches → reason → evaluate → revise → verify → answer</p>
+
+    <p>what changed was the behaviour we elicited, the objectives that conditioned that behaviour, and the amount of computation allocated towards it.</p>
+
+    <p><a href="https://openai.com/index/learning-to-reason-with-llms/">openai’s experiments with o1</a> illustrate this rather nicely. on the 2024 AIME exams, o1 averaged 74% with one sample per question and 83% by taking a consensus across 64 samples. of course, if i did all of that to work out what 2 + 2 was, you’d have some fairly reasonable questions about my allocation of time.</p>
+
+    <p>which brings me to a considerably cheaper way of doing certain computations.</p>
+
+    <h3 id="the-delegation-of-computation">the delegation of computation</h3>
+
+    <p>but there is something stupid about the way we have been approaching this problem thus far.</p>
+
+    <p>why the hell are we spending billions of dollars training a probability scorer to perform operations that we have been able to execute deterministically for decades?</p>
+
+    <p>imagine a model needs the eigenvalues of a really fat matrix somewhere in the middle of a solution. to illustrate this, imagine that <strong>you</strong> were the model. i’ll give you a much smaller problem i found really cool to play around with.</p>
+
+    <h3 id="problem">problem</h3>
+
+    <p>find the eigenvalues of</p>
+
+    <div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A=\begin{pmatrix}1&amp;2&amp;3\\3&amp;1&amp;2\\2&amp;3&amp;1\end{pmatrix}</annotation></semantics></math></div>
+
+    <p>you can play around with it! you could expand the characteristic polynomial and invoke <strong>cardano’s formula</strong> (good lord, good luck mate). or you could…</p>
+
+    <details>
+      <summary>reveal answer</summary>
+
+      <p>first, notice that each row is the previous row shifted one place to the right, with the last entry wrapping around.</p>
+
+    <figure id="demo-3" hidden></figure>
+
+      <p>let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math> be a primitive cube root of unity:</p>
+
+      <div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><msup><mi>e</mi><mrow><mn>2</mn><mi>π</mi><mi>i</mi><mi>/</mi><mn>3</mn></mrow></msup><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><mfrac><msqrt><mn>3</mn></msqrt><mn>2</mn></mfrac><mi>i</mi></mrow><annotation encoding="application/x-tex">\omega=e^{2\pi i/3}=-\frac12+\frac{\sqrt3}{2}i</annotation></semantics></math></div>
+
+      <p>we know that</p>
+
+      <div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ω</mi><mn>3</mn></msup><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="2.0em"></mspace><mn>1</mn><mo>+</mo><mi>ω</mi><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\omega^3=1,\qquad 1+\omega+\omega^2=0</annotation></semantics></math></div>
+
+      <p>so, for a circulant matrix of the form</p>
+
+      <div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>c</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>c</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>c</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A= \begin{pmatrix} a&amp;b&amp;c\\ c&amp;a&amp;b\\ b&amp;c&amp;a \end{pmatrix}</annotation></semantics></math></div>
+
+      <p>try multiplying this matrix by the column vector with entries 1, ωᵏ and ω²ᵏ. the first row gives you a + bωᵏ + cω²ᵏ. because ω³ = 1, the other two rows give you that same number multiplied by ωᵏ and ω²ᵏ respectively. there’s your eigenvector, and its eigenvalue is</p>
+
+      <div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>k</mi></msub><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi><msup><mi>ω</mi><mi>k</mi></msup><mo>+</mo><mi>c</mi><msup><mi>ω</mi><mrow><mn>2</mn><mi>k</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\lambda_k=a+b\omega^k+c\omega^{2k}</annotation></semantics></math></div>
+
+      <p>for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k=0,1,2</annotation></semantics></math>.</p>
+
+      <p>therefore,</p>
+
+      <div class="equation boxed"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>λ</mi><mn>0</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mn>6</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>λ</mi><mn>1</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>−</mi><mfrac><mn>3</mn><mn>2</mn></mfrac><mo>−</mo><mfrac><msqrt><mn>3</mn></msqrt><mn>2</mn></mfrac><mi>i</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>λ</mi><mn>2</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>−</mi><mfrac><mn>3</mn><mn>2</mn></mfrac><mo>+</mo><mfrac><msqrt><mn>3</mn></msqrt><mn>2</mn></mfrac><mi>i</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned} \lambda_0&amp;=6\\ \lambda_1&amp;=-\frac32-\frac{\sqrt3}{2}i\\ \lambda_2&amp;=-\frac32+\frac{\sqrt3}{2}i \end{aligned}</annotation></semantics></math></div>
+
+      <p>we do not need to solve a characteristic polynomial.</p>
+
+      <p>what i find extremely cool is that the <a href="https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/resources/lecture-31-eigenvectors-of-circulant-matrices-fourier-matrix/">fourier basis diagonalises every circulant matrix</a>. for an <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n\times n</annotation></semantics></math> circulant matrix with first row a₀, …, aₙ₋₁, we get</p>
+
+      <div class="equation boxed"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>k</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>a</mi><mi>j</mi></msub><msup><mi>e</mi><mrow><mn>2</mn><mi>π</mi><mi>i</mi><mi>j</mi><mi>k</mi><mi>/</mi><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\lambda_k=\sum_{j=0}^{n-1}a_j e^{2\pi ijk/n}</annotation></semantics></math></div>
+
+      <p>which, guess what, is the discrete fourier transform of the first row, up to the choice of sign and normalisation.</p>
+
+    </details>
+
+    <p>now let’s give the model the exact same problem, except the matrix is absolutely massive. assuming we’ve imported numpy as <code>np</code>, we have two rather interesting options.</p>
+
+    <ul>
+
+      <li>call <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigvals.html"><code>np.linalg.eigvals(A)</code></a>. we’ve delegated the calculation to a general dense eigensolver.</li>
+
+      <li>recognise that A is circulant and call <a href="https://numpy.org/doc/stable/reference/generated/numpy.fft.fft.html"><code>np.fft.fft(A[0])</code></a>. we only need the first row to compute all the eigenvalues in O(n log n) arithmetic operations.</li>
+
+    </ul>
+
+    <p>a small detail for anyone trying this at home. <a href="https://numpy.org/doc/stable/reference/routines.fft.html">numpy’s forward transform</a> uses a negative sign in the exponent. i used a positive one above. you get the same eigenvalues in a different order, up to numerical error.</p>
+
+    <h3 id="knowing-when-to-use-a-calculator">knowing when to use a calculator</h3>
+
+    <p>there are two separate wins here. the first is knowing that you can <strong>use numpy</strong>. the second is noticing the structure that lets you pick a considerably cheaper algorithm. similarly, i can scream integration by parts the moment i see an integral bee problem and then realise i forgot how to do it.</p>
+
+    <p><strong>the model does not need to be good at execution if it is good at identifying, parameterising and verifying the operation.</strong></p>
+
+    <p>that assumes the tool can actually do the job and the model can tell it precisely what to do. and if all i need is 2 + 2, starting a python interpreter might take longer than giving me the answer.</p>
+
+    <p>so we’re back to the allocation of intelligence. which parts of the problem should the model work through itself, and which should it delegate?</p>
+
+    <p>for example, we could give it access to</p>
+
+    <ul>
+
+      <li>numerical computation through numpy.</li>
+
+      <li>symbolic manipulation through sympy.</li>
+
+      <li>optimisation through mathematical solvers.</li>
+
+      <li>formal proof verification through lean.</li>
+
+      <li>retrieving information from external knowledge bases.</li>
+
+    </ul>
+
+    <p>the model consequently becomes responsible for determining what needs to be done, whilst delegating the execution of certain operations to systems that are considerably better suited to performing them.</p>
+
+    <p><strong>remember this principle. it’s the difference between bringing a casio fx-CG50 graphing calculator to your exam and bringing an abacus.</strong></p>
+
+    <p>and because these tools can return observations to the model, we introduce another interesting property called feedback.</p>
+
+    <p>the model can reason, execute, observe the consequences of its execution and reason again.</p>
+
+    <p>we go from:</p>
+
+    <p>problem → reasoning → answer</p>
+
+    <p>to:</p>
+
+    <p>problem → reasoning → tool selection → execution → observation → further reasoning</p>
+
+    <p>we’ve now given the model a way to choose a tool, inspect its output and change its mind.</p>
+
+    <p>now, what happens when we take that same idea into the physical world?</p>
+
+    <h3 id="welcome-to-robotics">welcome to robotics</h3>
+
+    <p>during my time in deployment robotics, i worked with an extremely competent team from london to develop procedures for accelerating robotic deployments.</p>
+
+    <p>one example i particularly like is what ijspeert et al. describe as <a href="https://pubmed.ncbi.nlm.nih.gov/23148415/">dynamical movement primitives</a> (DMPs). suppose i demonstrate a reaching motion to a robot. we can learn the shape of that movement from the demonstration and give the robot a new target by changing a parameter. we don’t <strong>need</strong> to store a new set of rigid waypoints for every possible position of the target. the controller can work out the corresponding joint commands.</p>
+
+    <p>a DMP can even describe motion in joint space. someone still has to control the joints. the question is whether the general-purpose model needs to reason through every one of those commands.</p>
+
+    <figure id="demo-4" hidden></figure>
+
+    <p>if you’re interested in the mathematics behind this, <a href="https://arxiv.org/abs/2102.03861">saveriano et al. have a really good tutorial on DMPs</a>.</p>
+
+    <p>as robotics teams adopt general-purpose models, it makes sense to ask which responsibilities we actually want to give them. here are four ways to divide up the work.</p>
+
+    <table><thead><tr><th scope="col">approach</th><th scope="col">what the model does</th></tr></thead><tbody><tr><th scope="row">general-purpose LLM in direct control</th><td>generates low-level joint or motor commands from observations</td></tr><tr><th scope="row"><a href="https://arxiv.org/abs/2304.13705">specialised learned motor policy</a></th><td>maps observations to actions or sequences of actions using a policy trained for control</td></tr><tr><th scope="row"><a href="https://arxiv.org/abs/2204.01691">hierarchical agentic control</a></th><td>selects executable skills and supplies their parameters</td></tr><tr><th scope="row"><a href="https://arxiv.org/abs/2209.07753">Code-as-Policy</a></th><td>writes a program that combines perception, control primitives and feedback</td></tr></tbody></table>
+
+    <p>you can combine these. a program can call a learned grasping policy, for example. <strong>my bet is against the first row.</strong></p>
+
+    <p>if we’ve learnt anything from mathematics, it’s that forcing a general-purpose autoregressive model to execute every computational operation itself isn’t necessarily the most efficient way to use its intelligence.</p>
+
+    <p>in the setup i worked with, direct joint control was, in fact, increasing operational complexity. we had the model reasoning through walls of joint values, and the engineers building the harness (the software that feeds it observations and executes its commands) had to make sense of the output. i’m perfectly happy to add complexity if it buys us a faster or more robust robot. i wasn’t seeing a proportional improvement.</p>
+
+    <p>so what’s the robotic equivalent of mathematical tooling for LLMs? i want to focus on one answer.</p>
+
+    <h3 id="code-as-policy">Code-as-Policy</h3>
+
+    <p>let’s go back to the four-year-old at the beginning of this blog.</p>
+
+    <p><strong>i want to eat cake</strong></p>
+
+    <p>bro is getting impatient.</p>
+
+    <p>imagine you and i are seated at a table in maccas. we each have a burger, and i ask a robot carrying a cake on a tray to place it exactly halfway between our plates. imagine looking down at the table from above. we’ll use the same left and right for both plates.</p>
+
+    <p>whilst the robot is walking towards us, i move my plate 10 cm to the right.</p>
+
+    <p>so, how much further to the right should the robot now place the cake?</p>
+
+    <p>5 cm.</p>
+
+    <p>what if at the same time you moved yours 10 cm to the left?</p>
+
+    <p>we’ve both moved our plates and the robot can put the cake exactly where it was originally going to put it. if the two plate centres are p₁ and p₂, the midpoint is (p₁ + p₂) / 2. the two displacements cancel.</p>
+
+    <p>at what point in solving either of these problems did you need to know how many joints the robot had? and why would you have a general-purpose model work through all those joint values when it could call a parameterised procedure?</p>
+
+    <p><strong>why would you compute 3489248729784879237489 + 324289982498480234890 manually</strong></p>
+
+    <p><strong>instead of using</strong></p>
+
+    <p><strong>a calculator?</strong></p>
+
+    <p>now, we could give a language model access to a perception tool, have it retrieve the positions of both plates, compute the midpoint and pass those coordinates to a motion planner.</p>
+
+    <p>the moment i move my plate, those coordinates could be outdated. we could of course give the model another image and have it solve the problem again.</p>
+
+    <p>but what exactly are we asking it to derive a second time?</p>
+
+    <p>if i gave you another circulant matrix with a different first row, would you go through the entire derivation with the roots of unity again? or would you just substitute the new values into the formula we derived earlier?</p>
+
+    <p><strong>what if we got the model to give the robot the formula?</strong></p>
+
+    <p>this is the general idea behind <a href="https://arxiv.org/abs/2209.07753">liang et al.’s code as policies</a>. you can actually <a href="https://code-as-policies.github.io/">watch the robots and see the code the model generated for each task</a>. colloquially, a policy specifies how a robot should act given what it observes. more generally, it can map a state or a history of observations to an action or a distribution over actions.</p>
+
+    <p>the agent can write itself a shortcut. it can also write a feedback loop that reads fresh observations, calls control primitives and uses the results to decide what to do next. it can even write the helper functions it needs along the way.</p>
+
+    <h4 id="muscle-memory-for-robots">muscle memory for robots</h4>
+
+    <p>i really like this analogy. i will use it till the day i die.</p>
+
+    <p>think about how we learn dextrous manipulation. we spend years practising movements, from moving our fingers and arms to crawling, gripping a pencil and eventually typing. when i type, i don’t consciously work out where to put each finger, how much force to exert or how quickly to move. i just do it through <strong>muscle memory.</strong></p>
+
+    <p>that’s the functional similarity i see with parameterised Code-as-Policy. i can decide what to type whilst the skills i’ve practised handle the keystrokes. my fingers still rely on sensory feedback, and i doubt you’ll find a python script in my prefrontal cortex</p>
+
+    <p>suppose we already have a controller that can move the tray towards a target whilst keeping it level. here’s the part of the policy responsible for positioning the cake above the table, in pseudocode.</p>
+
+    <pre id="policy-code"><code><span>def update_target():</span>
+<span>    plates = get_plate_centres_in_table_coordinates()</span>
+<span>    if len(plates) != 2:</span>
+<span>        return hold_position()</span>
+<span></span>
+<span>    a, b = plates</span>
+<span>    return move_tray_towards((a + b) / 2)</span></code></pre>
+
+    <p>we run this function every time we get a fresh observation. move my plate and the target updates. cover it so the robot only detects yours and it holds still.</p>
+
+    <p>for this toy example, assume the plate detections are correct, recent and precise enough, the midpoint is reachable and clear, the controller can follow changing targets smoothly, and holding still is safe.</p>
+
+    <figure id="demo-5" hidden></figure>
+
+    <p><strong>the language model could have finished generating its last token before i even decided to move my plate.</strong></p>
+
+    <p>now, if you want to see someone actually pull this stunt on a robot, have a look at <a href="https://h2t.iar.kit.edu/pdf/Pastor2009.pdf#page=6">figure 13 in this 2009 paper by pastor et al.</a>.</p>
+
+    <p>they had a robot place a red cup on a green coaster and moved the coaster <em>after the robot had already started moving</em>. the robot adjusted its trajectory using a movement primitive.</p>
+
+    <p>in our example, the code figures out <strong>where the cake should go</strong>. a movement primitive could handle <strong>how to get it there</strong>.</p>
+
+    <p>now, you could very reasonably argue that i’ve conveniently abstracted away a considerable amount of the difficulty of robotics into <code>move_tray_towards</code>. yes, in pretty much the same way i conveniently abstracted away a considerable amount of numerical linear algebra into numpy.</p>
+
+    <p>there’s a fairly important difference though. numpy gets the matrix i give it. the robot gets an estimate of where the plates are, the tray might slip, and good luck undoing a cake landing in someone’s lap.</p>
+
+    <p>what i genuinely cannot justify is why the general-purpose model that figured out what i meant by <em>halfway between our plates</em> also needs to generate joint commands throughout the motion.</p>
+
+    <p>i’d measure the time the model spends on inference, how quickly the controller responds, how long the entire task takes and what the compute costs per completed order. a second of inference whilst the robot is already walking might add absolutely nothing to the delivery time. it still costs something.</p>
+
+    <h3 id="returning-to-verification">returning to verification</h3>
+
+    <p>suppose the robot successfully placed the cake halfway between our plates 100 times. if we never once moved either plate, how would we know whether it had learnt what halfway meant or had just got extremely good at putting a cake in the middle of my table?</p>
+
+    <p>we don’t.</p>
+
+    <p>by analogy, we’ve effectively given your friend who didn’t study for the maths test the same question 100 times.</p>
+
+    <p>when we change one of the numbers, that fella completely loses the plot and has to think all over again. if all we’ve recorded is whether the cake landed in the right place, we’re treating the whole system as a black box without knowing which parameters to change.</p>
+
+    <p>similarly, you’ll hear bollocks such as</p>
+
+    <p>“hillclimb speed, hillclimb context retrieval, hillclimb success rate”</p>
+
+    <p>cool… what are we optimising? what parameters are we tuning? hillclimbing means trying a change and keeping it if things improve. which brings me to my favourite question.</p>
+
+    <p><strong>how do we know it is improving?</strong></p>
+
+    <p>the nice thing here is that we know exactly how much the answer should change by. we can feed thousands of pairs of coordinates into the generated function and check where it tells the robot to go, all before picking up a single cake.</p>
+
+    <p>try moving both plates around. now cover one. now add a third. the first test checks spatial generalisation. the other two expose the limits of the rule we wrote. it’ll stop in both cases. figuring out which two people actually ordered the cake is a different problem.</p>
+
+    <p>you can run the same tests on a direct controller and isolate components by switching them off or swapping them out. what i like about an explicit program is how easy it is to inspect the exact target it handed to the controller.</p>
+
+    <p>if the midpoint and the target we sent to the controller both shifted by 5 cm, but the cake only moved 2 cm, i know there’s a discrepancy between the requested change and what we measured. i’d check calibration, tracking, reachability and whether someone bumped the tray. that’s a considerably more useful starting point for debugging than trying to theorise on the whiteboard for another 40 hours about what new architecture i should make my poor harness engineers implement.</p>
+
+    <h3 id="the-economics-of-intelligence">the economics of intelligence</h3>
+
+    <p>fine, let’s assume that direct control really does work.</p>
+
+    <p>in fact, let’s be extremely generous and give it a 100% success rate.</p>
+
+    <p>congratulations.</p>
+
+    <p>maccas just received another order.</p>
+
+    <p>now, i’m going to be even nicer to you and pay for all of your inference.</p>
+
+    <p>let’s make up some numbers. suppose we have two identical robots. the physical motion of picking up a cake, walking over to the table, placing it between our plates and coming back for the next order takes 20 seconds.</p>
+
+    <p>the first robot runs the policy we wrote earlier. the second spends an additional 10 seconds per order waiting for the general model to tell it what to do next. i’m only counting the time it actually spends waiting. if you can run inference whilst the robot is walking, by all means go ahead.</p>
+
+    <p>assuming maccas has somehow managed to find an infinite supply of people who want to eat cake, how many orders can each robot fulfil in an hour?</p>
+
+    <figure id="demo-6" hidden></figure>
+
+    <p>the first robot does 180. the second does 120.</p>
+
+    <p>so if i wanted to serve 360 orders an hour, i’d need two of the former or three of the latter.</p>
+
+    <p><strong>i’ve just given you a model with a 100% success rate, paid for all of your inference and somehow managed to sell you a third robot. amazing.</strong></p>
+
+    <h4 id="the-cost-of-the-first-cake">the cost of the first cake</h4>
+
+    <p>hold your horses. how much did it cost me to write <code>move_tray_towards</code>?</p>
+
+    <p>because i did something cheeky earlier. i gave myself a perfectly functional tray controller for free and then proceeded to complain about how expensive your model was.</p>
+
+    <p>suppose you managed to hide all 10 seconds of inference behind the motion of the robot. lovely, we’re back to two robots each. you can pay for your own inference now.</p>
+
+    <p>let’s say it costs me an additional $1,000 in engineering time to develop and verify my policy. suppose that after accounting for perception, control and the occasional call back to the general model, my marginal cost per order is 10 cents lower than yours.</p>
+
+    <p>i need to sell 10,000 cakes just to break even.</p>
+
+    <p>now, suppose i wanted to deploy this across 100 maccas.</p>
+
+    <p><strong>do i need to sell 10,000 cakes across 100 outlets, or 10,000 cakes at each of the 100 outlets?</strong></p>
+
+    <figure id="demo-7" hidden></figure>
+
+    <p>if i can reuse the same policy across all 100 at no additional engineering cost, each outlet only has to sell 100 cakes on average to cover that initial investment. if every new kitchen requires another $1,000 worth of debugging and rewriting primitives, i’ve found a rather convoluted way of deploying a software engineer to every maccas in australia.</p>
+
+    <p>this is also why i find the question of how much compute we should allocate to a problem so interesting.</p>
+
+    <p>remember the four hours you spent solving that olympiad problem?</p>
+
+    <p>i’d very happily give a model four hours to figure out how to shave a second off a manipulation procedure that a fleet of robots performs a million times.</p>
+
+    <p>that one second, under those circumstances, is worth almost 278 hours of robot time.</p>
+
+    <p>my bet is that one of the most valuable things we’ll ever pay a general model to do in robotics is figure out <strong>how to get itself out of the control loop.</strong></p>
+
+    <h3 id="scaling-cuts-both-ways">scaling cuts both ways</h3>
+
+    <p>b-b-but moses, what about the bitter lesson! w-w-what about <a href="https://arxiv.org/abs/2001.08361">scaling laws</a>! w-w-what about unknown unknowns!</p>
+
+    <ol>
+
+      <li><strong>on scaling.</strong> i’d be delighted if a better model made half my hand-written code obsolete. let it discover better controllers, write better tools and decide when to use them. the interesting question is which of those computations we need to repeat every time the robot moves.</li>
+
+      <li><strong>on unknown unknowns.</strong> give the robot a third plate and our beautifully general two-plate policy stops working. fair enough. this is where i’d call the model back in. it can check the order, ask which two plates matter, combine existing skills or propose a new procedure we can test. sometimes the skills we have simply won’t be enough.</li>
+
+    </ol>
+
+    <p>if your argument is predicated on the assumption that future models will be smart enough to solve arbitrary out-of-distribution manipulation problems, why would you simultaneously assume they’ll be incapable of writing a python function that solves some of those very same problems better, faster and more efficiently?</p>
+
+    <p>are we selectively applying scaling laws now?</p>
+
+    <p>amazing bro, bitterlessonpilled, <strong>lfg</strong></p>
+
+    <p>so in principle, i really think we should give the model room to discover better ways of doing things, test them, and reuse the ones that work.</p>
+
+    <p>give it access to decades of work on dynamical movement primitives. let it write code. measure speed, cost and reliability. if it can beat all of that by directly controlling the joints, i’ll happily eat my words. until then, can we stop trying to get it to become dr strange and reason across 10,000 futures every time i move a plate?</p>
+
+    <p>use the calculator in the exam bro.</p>
+  </article>
+  <footer><a href="../index.html">← home</a></footer>
+  <script src="direct-control.js?v=08ba4ff112" defer></script>
+</body>
+</html>
