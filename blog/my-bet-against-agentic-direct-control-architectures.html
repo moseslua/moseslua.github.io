@@ -200,7 +200,7 @@
       <figcaption><em>The Tower of Babel</em> (1563) — Pieter Bruegel the Elder</figcaption>
     </figure>
 
-    <p>one of my main disagreements concerning the use of general-purpose models in robotics is about how much of the physical work we should ask them to reason through. i have a strong suspicion that the way we use ai to solve mathematics today tells us quite a bit about how we’ll use it in robotics. hilariously enough, this caused a rather comical divide between <em>various individuals in the space</em> and me, which led to where i am now.</p>
+    <p>one of the questions i find most interesting about using general-purpose models in robotics is how much of the physical work we should ask them to reason through. i have a strong suspicion that the way we use ai to solve mathematics today tells us quite a bit about how we’ll use it in robotics.</p>
 
     <p>so why am i going to spend the first half of a blog on robotics talking about maths? because the easiest way i can explain my bet on Code-as-Policy is to show you what happens when you give a language model a calculator.</p>
 
@@ -362,9 +362,9 @@
 
     <h3 id="the-delegation-of-computation">the delegation of computation</h3>
 
-    <p>but there is something stupid about the way we have been approaching this problem thus far.</p>
+    <p>but there’s a rather odd inefficiency in the way we’ve been approaching this problem thus far.</p>
 
-    <p>why the hell are we spending billions of dollars training a probability scorer to perform operations that we have been able to execute deterministically for decades?</p>
+    <p>why spend additional inference compute on operations that we have been able to execute deterministically for decades?</p>
 
     <p>imagine a model needs the eigenvalues of a really fat matrix somewhere in the middle of a solution. to illustrate this, imagine that <strong>you</strong> were the model. i’ll give you a much smaller problem i found really cool to play around with.</p>
 
@@ -475,7 +475,7 @@
 
     <h3 id="welcome-to-robotics">welcome to robotics</h3>
 
-    <p>during my time in deployment robotics, i worked with an extremely competent team from london to develop procedures for accelerating robotic deployments.</p>
+    <p>the interesting question in deployment robotics is how much of the computation involved in a manipulation task actually needs to happen again at every attempt.</p>
 
     <p>one example i particularly like is what ijspeert et al. describe as <a href="https://pubmed.ncbi.nlm.nih.gov/23148415/">dynamical movement primitives</a> (DMPs). suppose i demonstrate a reaching motion to a robot. we can learn the shape of that movement from the demonstration and give the robot a new target by changing a parameter. we don’t <strong>need</strong> to store a new set of rigid waypoints for every possible position of the target. the controller can work out the corresponding joint commands.</p>
 
@@ -489,11 +489,11 @@
 
     <table><thead><tr><th scope="col">approach</th><th scope="col">what the model does</th></tr></thead><tbody><tr><th scope="row">general-purpose LLM in direct control</th><td>generates low-level joint or motor commands from observations</td></tr><tr><th scope="row"><a href="https://arxiv.org/abs/2304.13705">specialised learned motor policy</a></th><td>maps observations to actions or sequences of actions using a policy trained for control</td></tr><tr><th scope="row"><a href="https://arxiv.org/abs/2204.01691">hierarchical agentic control</a></th><td>selects executable skills and supplies their parameters</td></tr><tr><th scope="row"><a href="https://arxiv.org/abs/2209.07753">Code-as-Policy</a></th><td>writes a program that combines perception, control primitives and feedback</td></tr></tbody></table>
 
-    <p>you can combine these. a program can call a learned grasping policy, for example. <strong>my bet is against the first row.</strong></p>
+    <p>you can combine these. a program can call a learned grasping policy, for example. <strong>my bet is against relying on the first row as the default for general-purpose manipulation.</strong> it is not a bet against learned low-level motor policies, nor a claim that a language model can never control joints directly.</p>
 
     <p>if we’ve learnt anything from mathematics, it’s that forcing a general-purpose autoregressive model to execute every computational operation itself isn’t necessarily the most efficient way to use its intelligence.</p>
 
-    <p>in the setup i worked with, direct joint control was, in fact, increasing operational complexity. we had the model reasoning through walls of joint values, and the engineers building the harness (the software that feeds it observations and executes its commands) had to make sense of the output. i’m perfectly happy to add complexity if it buys us a faster or more robust robot. i wasn’t seeing a proportional improvement.</p>
+    <p>consider a hypothetical setup in which a general-purpose model reasons through walls of joint values. the harness (the software that feeds it observations and executes its commands) must represent those values meaningfully and make the resulting actions reliable. i’m perfectly happy to add that complexity if it buys us a faster or more robust robot. the interesting question is whether it buys us enough improvement to justify the additional complexity.</p>
 
     <p>so what’s the robotic equivalent of mathematical tooling for LLMs? i want to focus on one answer.</p>
 
@@ -575,7 +575,7 @@
 
     <p>there’s a fairly important difference though. numpy gets the matrix i give it. the robot gets an estimate of where the plates are, the tray might slip, and good luck undoing a cake landing in someone’s lap.</p>
 
-    <p>what i genuinely cannot justify is why the general-purpose model that figured out what i meant by <em>halfway between our plates</em> also needs to generate joint commands throughout the motion.</p>
+    <p>what i would want to establish empirically is whether the general-purpose model that figured out what i meant by <em>halfway between our plates</em> benefits from also generating joint commands throughout the motion.</p>
 
     <p>i’d measure the time the model spends on inference, how quickly the controller responds, how long the entire task takes and what the compute costs per completed order. a second of inference whilst the robot is already walking might add absolutely nothing to the delivery time. it still costs something.</p>
 
@@ -587,13 +587,11 @@
 
     <p>by analogy, we’ve effectively given your friend who didn’t study for the maths test the same question 100 times.</p>
 
-    <p>when we change one of the numbers, that fella completely loses the plot and has to think all over again. if all we’ve recorded is whether the cake landed in the right place, we’re treating the whole system as a black box without knowing which parameters to change.</p>
+    <p>if we change one of the numbers, we can finally see whether our friend learnt the method or memorised the answer. if all we’ve recorded is whether the cake landed in the right place, we’re treating the whole system as a black box without knowing which parameters to change.</p>
 
-    <p>similarly, you’ll hear bollocks such as</p>
+    <p>suppose we want to improve the speed and reliability of a robotic system.</p>
 
-    <p>“hillclimb speed, hillclimb context retrieval, hillclimb success rate”</p>
-
-    <p>cool… what are we optimising? what parameters are we tuning? hillclimbing means trying a change and keeping it if things improve. which brings me to my favourite question.</p>
+    <p>what are we optimising? which parameters are we tuning? hillclimbing means trying a change and keeping it if things improve against a specified objective. which brings me to my favourite question.</p>
 
     <p><strong>how do we know it is improving?</strong></p>
 
@@ -603,19 +601,17 @@
 
     <p>you can run the same tests on a direct controller and isolate components by switching them off or swapping them out. what i like about an explicit program is how easy it is to inspect the exact target it handed to the controller.</p>
 
-    <p>if the midpoint and the target we sent to the controller both shifted by 5 cm, but the cake only moved 2 cm, i know there’s a discrepancy between the requested change and what we measured. i’d check calibration, tracking, reachability and whether someone bumped the tray. that’s a considerably more useful starting point for debugging than trying to theorise on the whiteboard for another 40 hours about what new architecture i should make my poor harness engineers implement.</p>
+    <p>if the midpoint and the target we sent to the controller both shifted by 5 cm, but the cake only moved 2 cm, i know there’s a discrepancy between the requested change and what we measured. i’d check calibration, tracking, reachability and whether someone bumped the tray. that gives me a more useful starting point for debugging before i reach for a different architecture.</p>
 
     <h3 id="the-economics-of-intelligence">the economics of intelligence</h3>
 
-    <p>fine, let’s assume that direct control really does work.</p>
+    <p>let’s assume for the sake of the comparison that both approaches work.</p>
 
-    <p>in fact, let’s be extremely generous and give it a 100% success rate.</p>
-
-    <p>congratulations.</p>
+    <p>in fact, let’s give both a 100% success rate.</p>
 
     <p>maccas just received another order.</p>
 
-    <p>now, i’m going to be even nicer to you and pay for all of your inference.</p>
+    <p>let’s ignore the monetary cost of inference for now and look purely at throughput.</p>
 
     <p>let’s make up some numbers. suppose we have two identical robots. the physical motion of picking up a cake, walking over to the table, placing it between our plates and coming back for the next order takes 20 seconds.</p>
 
@@ -635,9 +631,9 @@
 
     <p>hold your horses. how much did it cost me to write <code>move_tray_towards</code>?</p>
 
-    <p>because i did something cheeky earlier. i gave myself a perfectly functional tray controller for free and then proceeded to complain about how expensive your model was.</p>
+    <p>because i did something cheeky earlier. i gave myself a perfectly functional tray controller for free and compared the two systems without accounting for its development cost.</p>
 
-    <p>suppose you managed to hide all 10 seconds of inference behind the motion of the robot. lovely, we’re back to two robots each. you can pay for your own inference now.</p>
+    <p>suppose we managed to hide all 10 seconds of inference behind the motion of the robot. lovely, we’re back to two robots each. now let’s account for the cost of inference as well.</p>
 
     <p>let’s say it costs me an additional $1,000 in engineering time to develop and verify my policy. suppose that after accounting for perception, control and the occasional call back to the general model, my marginal cost per order is 10 cents lower than yours.</p>
 
@@ -663,7 +659,7 @@
 
     <h3 id="scaling-cuts-both-ways">scaling cuts both ways</h3>
 
-    <p>b-b-but moses, what about the bitter lesson! w-w-what about <a href="https://arxiv.org/abs/2001.08361">scaling laws</a>! w-w-what about unknown unknowns!</p>
+    <p>but moses, what about the bitter lesson, <a href="https://arxiv.org/abs/2001.08361">scaling laws</a>, and unknown unknowns?</p>
 
     <ol>
 
@@ -673,15 +669,13 @@
 
     </ol>
 
-    <p>if your argument is predicated on the assumption that future models will be smart enough to solve arbitrary out-of-distribution manipulation problems, why would you simultaneously assume they’ll be incapable of writing a python function that solves some of those very same problems better, faster and more efficiently?</p>
+    <p>if future models improve at solving unfamiliar manipulation problems directly, i would expect them to improve at discovering and writing reusable policies too. better general models may strengthen either approach. we should measure whether solving a problem once and reusing that solution beats solving it from scratch at every execution.</p>
 
-    <p>are we selectively applying scaling laws now?</p>
-
-    <p>amazing bro, bitterlessonpilled, <strong>lfg</strong></p>
+    <p>to make the bet falsifiable, i would compare both approaches under matched observation, hardware and task conditions, state exactly which tools and abstractions each is permitted to use, and measure novel-task recovery, latency, reliability, safety and compute per successful execution. the engineering cost of each approach matters too. a failed configuration does not establish that every possible configuration will fail.</p>
 
     <p>so in principle, i really think we should give the model room to discover better ways of doing things, test them, and reuse the ones that work.</p>
 
-    <p>give it access to decades of work on dynamical movement primitives. let it write code. measure speed, cost and reliability. if it can beat all of that by directly controlling the joints, i’ll happily eat my words. until then, can we stop trying to get it to become dr strange and reason across 10,000 futures every time i move a plate?</p>
+    <p>give it access to decades of work on dynamical movement primitives. let it write code. measure speed, cost and reliability. if direct joint control can outperform both the resulting policies and their development economics, i’ll happily eat my words. until then, do we really need to turn the model into dr strange and have it reason across 10,000 futures every time i move a plate?</p>
 
     <p>use the calculator in the exam bro.</p>
   </article>
